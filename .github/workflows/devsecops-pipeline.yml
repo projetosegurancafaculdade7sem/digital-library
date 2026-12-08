@@ -27,14 +27,15 @@ jobs:
       - name: Capturar evidências do TruffleHog
         if: always()
         shell: bash
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: |
           mkdir -p evidence
           {
             echo '# TruffleHog'
             echo
             echo '```text'
-            echo '$ trufflehog git file://. --since-commit '"${{ github.event.before || github.event.pull_request.base.sha }}" \
-              --branch HEAD --only-verified --results=verified,unknown --json'
+            echo "\$ trufflehog git file://. --since-commit ${BASE_SHA} --branch HEAD --only-verified --results=verified,unknown --json"
             echo '```'
           } | tee evidence/trufflehog.txt
           echo 'Consulte o log do job para os achados do TruffleHog.' | tee -a evidence/trufflehog.txt
